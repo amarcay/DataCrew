@@ -1,0 +1,95 @@
+---
+data_strategy_planning:
+  description: |-
+    Analyser la structure, le contenu et les caractéristiques de {dataset_name} afin de développer une stratégie d'analyse complète.
+
+    CONTEXTE UTILISATEUR:
+    {user_context}
+
+    COLONNES DISPONIBLES: {column_names}
+
+    ECHANTILLON DE DONNEES (premières lignes):
+    {excel_data}
+
+    En tenant compte du contexte fourni par l'utilisateur (objectifs, questions spécifiques, domaine métier), examiner les colonnes de données, identifier les types de données, évaluer la qualité des données et déterminer les approches analytiques les plus pertinentes.
+
+    Créer un plan d'analyse détaillé qui décrit :
+    1. Les variables clés et leurs relations à investiguer, en lien avec les objectifs de l'utilisateur
+    2. Les analyses statistiques qui seraient les plus informatives pour répondre aux questions posées
+    3. Les questions métier auxquelles les données peuvent répondre, priorisées selon le contexte utilisateur
+    4. Les visualisations et graphiques recommandés pour communiquer les résultats
+    5. L'ordre de priorité pour l'exécution des analyses
+  expected_output: Un document de plan d'analyse complet qui inclut une vue d'ensemble
+    des données, les variables clés identifiées, les analyses statistiques recommandées,
+    les types de visualisation suggérés, et une stratégie d'exécution priorisée pour
+    une extraction maximale d'insights. Le plan doit directement adresser les objectifs
+    et questions de l'utilisateur.
+  agent: data_analysis_strategist
+  human_input: true
+statistical_analysis_execution:
+  description: |-
+    Exécuter l'analyse statistique complète pour {dataset_name}.
+
+    ETAPE 1: Appeler l'outil "Statistical Data Analyzer" avec ces données:
+    {excel_data}
+
+    ETAPE 2: Récupérer le résultat JSON complet de l'outil qui contient:
+    - dataset_summary: résumé du dataset
+    - basic_statistics: statistiques par colonne
+    - correlation_analysis: matrice de corrélation
+    - outlier_detection: valeurs aberrantes
+    - distribution_analysis: analyse des distributions
+    - trend_analysis: analyse des tendances
+    - insights_and_recommendations: insights et recommandations
+
+    ETAPE 3: Retourner ce résultat JSON EXACTEMENT comme reçu de l'outil, sans modification.
+  expected_output: |-
+    Le résultat JSON complet de l'outil Statistical Data Analyzer, contenant toutes les clés:
+    dataset_summary, basic_statistics, correlation_analysis, outlier_detection,
+    distribution_analysis, trend_analysis, insights_and_recommendations.
+    Ce JSON sera utilisé par la tâche suivante pour générer le rapport.
+  agent: data_analyst
+  context:
+  - data_strategy_planning
+professional_report_generation:
+  description: |-
+    Générer le rapport Excel final en utilisant les résultats d'analyse de la tâche précédente.
+
+    IMPORTANT: Le résultat de la tâche "statistical_analysis_execution" contient un JSON avec les clés:
+    dataset_summary, basic_statistics, correlation_analysis, outlier_detection,
+    distribution_analysis, trend_analysis, insights_and_recommendations.
+
+    APPELER l'outil "report_generator" avec ces paramètres EXACTEMENT:
+
+    1. analysis_results: Le JSON complet reçu de la tâche statistical_analysis_execution.
+       Exemple de structure attendue:
+       {
+         "dataset_summary": {"total_rows": 100, "total_columns": 5, ...},
+         "basic_statistics": {"column1": {"mean": 10, "median": 9, ...}, ...},
+         "correlation_analysis": {...},
+         "outlier_detection": {...},
+         "distribution_analysis": {...},
+         "trend_analysis": {...},
+         "insights_and_recommendations": {"insights": [...], "recommendations": [...]}
+       }
+
+    2. charts: [] (liste vide, les graphiques seront créés automatiquement)
+
+    3. report_title: "{dataset_name}"
+
+    4. dataset_info: {
+         "rows": {row_count},
+         "columns": {column_count},
+         "sample_size": {sample_size}
+       }
+
+    Le rapport sera enrichi avec les feuilles d'analyse dans le fichier Excel original.
+  expected_output: |-
+    Le résultat JSON de l'outil report_generator contenant:
+    - excel_report_path: chemin vers le fichier Excel enrichi
+    - status: "success"
+    - all_sheets: liste des feuilles (originales + analyse)
+  agent: data_reporting_and_visualization_specialist
+  context:
+  - data_strategy_planning
+  - statistical_analysis_execution
