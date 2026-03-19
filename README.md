@@ -73,7 +73,7 @@ Le fichier de sortie est sauvegardé sous `{nom_original}_analysé.xlsx`.
 
 ### Feuille 4 — Graphiques
 
-![Excel — Graphiques](assets/screenshots/excel_graphiques.png)
+![Excel — Graphiques](assets/screenshots/excel_graphique.png)
 
 Feuille dédiée aux visualisations générées par les 3 agents graphistes (parallèle) :
 - **PieCharts** — Distributions catégorielles (top 8 catégories)
